@@ -1,147 +1,142 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
-  Activity, Clock, User, Plus,
-  ChevronRight, Pill, Stethoscope,
-  Brain, HeartPulse, Syringe
+  Clock, User, ChevronDown, 
+  Sparkles, AlertCircle, FileText,
+  Calendar, Activity
 } from 'lucide-react'
 
-const entries = [
-  {
-    id: 1,
-    date: '30.03.2026',
-    time: '08:15',
-    patient: 'Müller, Hans',
-    author: 'Dr. Schneider',
-    category: 'Visite',
-    icon: Stethoscope,
-    color: 'text-blue-600 bg-blue-50',
-    content: 'NRS 5/10, leichte Besserung unter Pregabalin. Physiotherapie wird gut toleriert. Weiter aktuelle Medikation.',
-  },
-  {
-    id: 2,
-    date: '30.03.2026',
-    time: '09:30',
-    patient: 'Becker, Ursula',
-    author: 'Dr. Klein',
-    category: 'Medikation',
-    icon: Pill,
-    color: 'text-emerald-600 bg-emerald-50',
-    content: 'Pregabalin-Dosis auf 2x150mg erhöht. Duloxetin 60mg beibehalten. Schmerzprotokoll aktualisiert.',
-  },
-  {
-    id: 3,
-    date: '29.03.2026',
-    time: '14:00',
-    patient: 'Weber, Thomas',
-    author: 'Psych. Berger',
-    category: 'Psychologie',
-    icon: Brain,
-    color: 'text-violet-600 bg-violet-50',
-    content: 'Schmerzedukation durchgeführt. Kognitiv-verhaltenstherapeutische Strategien besprochen. Patient zeigt gute Compliance.',
-  },
-  {
-    id: 4,
-    date: '29.03.2026',
-    time: '11:00',
-    patient: 'Wagner, Karl',
-    author: 'Dr. Schneider',
-    category: 'Intervention',
-    icon: Syringe,
-    color: 'text-amber-600 bg-amber-50',
-    content: 'TENS-Behandlung Th6-Th10 bilateral. Gute Akzeptanz, Schmerzreduktion auf NRS 3 während der Sitzung.',
-  },
-  {
-    id: 5,
-    date: '29.03.2026',
-    time: '10:15',
-    patient: 'Fischer, Anna',
-    author: 'PT Hoffmann',
-    category: 'Physiotherapie',
-    icon: HeartPulse,
-    color: 'text-rose-600 bg-rose-50',
-    content: 'Gangtraining, Kräftigung der Rumpfmuskulatur. Patientin berichtet Besserung der Ausdauer. NRS bei Belastung 5/10.',
-  },
-  {
-    id: 6,
-    date: '28.03.2026',
-    time: '16:30',
-    patient: 'Schmidt, Maria',
-    author: 'Dr. Klein',
-    category: 'Visite',
-    icon: Stethoscope,
-    color: 'text-blue-600 bg-blue-50',
-    content: 'Migräne-Anfall heute morgen, Sumatriptan 50mg verabreicht mit guter Wirkung. Nächster Termin in 2 Wochen.',
-  },
-]
-
 export default function Verlaufsdokumentation() {
+  const [patient, setPatient] = useState('')
+  const [category, setCategory] = useState('Visite')
+  const [notes, setNotes] = useState('')
+
   return (
     <div className="space-y-6 animate-fade-in-up">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-text-primary tracking-tight">Verlaufsdokumentation</h2>
-          <p className="text-sm text-text-muted mt-1">Chronologische Behandlungsverläufe</p>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-extrabold text-text-primary tracking-tight">Verlauf</h2>
+        <div className="flex items-center gap-2">
+           <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest mr-2">KI-Vorschläge · Arzt prüft & bestätigt</span>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white gradient-blue shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.02]">
-          <Plus className="w-4 h-4" />
-          Neuer Eintrag
-        </button>
       </div>
 
-      {/* Filter chips */}
-      <div className="flex flex-wrap gap-2">
-        {['Alle', 'Visite', 'Medikation', 'Psychologie', 'Intervention', 'Physiotherapie'].map((f, i) => (
-          <button
-            key={f}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              i === 0
-                ? 'bg-primary text-white shadow-md shadow-blue-500/20'
-                : 'text-text-muted hover:text-text-primary hover:bg-surface-hover bg-surface border border-border'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
+      {/* AI Alert Banner */}
+      <div className="alert-banner alert-banner-warning shadow-sm">
+        <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <span className="font-medium">KI-Vorschlag — ärztliche Prüfung und Freigabe erforderlich.</span>
       </div>
 
-      {/* Timeline */}
-      <div className="space-y-1">
-        {entries.map((entry, idx) => (
-          <div key={entry.id} className="flex gap-4">
-            {/* Timeline line */}
-            <div className="flex flex-col items-center">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${entry.color}`}>
-                <entry.icon className="w-5 h-5" />
-              </div>
-              {idx < entries.length - 1 && (
-                <div className="w-px flex-1 bg-border min-h-[20px]" />
-              )}
-            </div>
-
-            {/* Content */}
-            <div className="glass-card flex-1 p-4 mb-4 hover:shadow-md transition-shadow cursor-pointer group">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-text-primary group-hover:text-primary transition-colors">{entry.patient}</span>
-                  <span className={`badge ${
-                    entry.category === 'Visite' ? 'badge-blue' :
-                    entry.category === 'Medikation' ? 'badge-green' :
-                    entry.category === 'Psychologie' ? 'badge-violet' :
-                    entry.category === 'Intervention' ? 'badge-amber' :
-                    'badge-red'
-                  }`}>{entry.category}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        
+        {/* Left: Input Form */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="glass-card p-6 space-y-5">
+            <h3 className="text-sm font-bold text-text-primary">Neuer Verlaufseintrag</h3>
+            
+            <div className="space-y-4">
+              {/* Patient */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Patient</label>
+                <div className="relative">
+                  <select
+                    value={patient}
+                    onChange={(e) => setPatient(e.target.value)}
+                    className="w-full appearance-none pl-4 pr-10 h-10 text-sm rounded-xl border border-border bg-surface-alt font-medium"
+                  >
+                    <option value="">Patient wählen...</option>
+                    <option value="1">singh, sunil</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                 </div>
-                <ChevronRight className="w-4 h-4 text-text-muted/40 group-hover:text-primary transition-colors" />
               </div>
-              <p className="text-sm text-text-secondary leading-relaxed">{entry.content}</p>
-              <div className="flex items-center gap-3 mt-3 text-xs text-text-muted">
-                <span className="flex items-center gap-1"><User className="w-3 h-3" />{entry.author}</span>
-                <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{entry.date} · {entry.time}</span>
+
+              {/* Grid: Category & NRS */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Kategorie</label>
+                  <div className="relative">
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="w-full appearance-none pl-4 pr-10 h-10 text-sm rounded-xl border border-border bg-surface-alt font-medium"
+                    >
+                      <option value="Visite">Visite</option>
+                      <option value="Konsil">Konsil</option>
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">NRS-Schmerzwert</label>
+                  <div className="relative">
+                    <select className="w-full appearance-none pl-4 pr-10 h-10 text-sm rounded-xl border border-border bg-surface-alt font-medium">
+                      {Array.from({ length: 11 }, (_, i) => <option key={i} value={i}>{i}</option>)}
+                    </select>
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Kurzeingabe */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider ml-1">Kurzeingabe / Stichpunkte</label>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Pat. berichtet über Schmerzreduktion, NRS von 7 auf 4..."
+                  className="w-full h-32 p-4 text-sm rounded-xl border border-border bg-surface-alt resize-none focus:outline-none"
+                />
+              </div>
+
+              {/* Generate Button */}
+              <button className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white gradient-blue shadow-lg shadow-blue-500/20 transition-all hover:scale-[1.01]">
+                <Sparkles className="w-4 h-4" />
+                Verlauf generieren
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Timeline View */}
+        <div className="lg:col-span-3">
+          <div className="glass-card p-6 h-full">
+            <h3 className="text-sm font-bold text-text-primary mb-6">Verlauf</h3>
+            
+            <div className="timeline">
+              {/* Item 1 */}
+              <div className="timeline-item">
+                <div className="timeline-dot" />
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-[12px] font-extrabold text-text-primary">2026-03-22</span>
+                  <span className="text-[11px] text-text-muted font-medium opacity-60">01:43</span>
+                  <span className="badge badge-blue">Visite</span>
+                  <span className="badge badge-blue px-2 font-black">NRS 7</span>
+                </div>
+                
+                <div className="space-y-4 text-[13px] leading-relaxed text-text-secondary select-text">
+                  <div className="space-y-1">
+                    <p><strong>**Visite:**</strong> 05. November 2023</p>
+                    <p><strong>**Patient:**</strong> Sunil Singh</p>
+                    <p><strong>**Geburtsdatum:**</strong> [geb. am ?]</p>
+                    <p><strong>**Aktenzeichen:**</strong> [Aktennummer ?]</p>
+                    <p><strong>**Hauptdiagnose:**</strong> Chronische Lumbago</p>
+                  </div>
+                  
+                  <p><strong>**Aktueller NRS-Schmerzwert:**</strong> 7/10</p>
+                  
+                  <div className="space-y-1">
+                    <p><strong>**Anamnesebefund:**</strong></p>
+                    <p>Der Patient klagt über anhaltende Rückenschmerzen, lokalisiert im Lendenbereich, die seit [Dauer der Befindlichkeit ?] persistieren. Die Schmerzintensität wird von ihm mit 7 auf der numerischen Schmerzskala (NRS) bewertet. Er berichtet von einer Schmerzvermehrung bei Bewegung, insbesondere nach längeren Gehstrecken (mehr als 200 m). Im Ruhezustand sind die Schmerzen etwas gelindert, jedoch besteht eine deutliche Einschränkung der Mobilität und Lebensqualität.</p>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <p><strong>**Klinischer Befund:**</strong></p>
+                    <p>Bei der körperlichen Untersuchung zeigt sich eine ausgeprägte Muskelverspannung der paravertebralen Muskulatur im Lendenbereich. Die Flexion des Rumpfes ist eingeschränkt, mit Schmerzen bei der Bewegungsdurchführung. Es besteht keine neurologische Ausfälle in den unteren Extremitäten, Reflexe sind tendenziell intakt, jedoch zeigt sich eine Druckempfindlichkeit über den Lendenwirbelsäulenbereich.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        ))}
+        </div>
       </div>
     </div>
   )
